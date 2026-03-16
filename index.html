@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coaching Beobachtungsbogen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Spezifische Anpassungen für den Druck (PDF-Export) */
+        @media print {
+            body {
+                background-color: white !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e5e7eb !important;
+            }
+            input, textarea {
+                border: 1px solid transparent !important;
+                background-color: transparent !important;
+                resize: none !important;
+                overflow: hidden !important;
+            }
+            /* Rahmen für den Druck bei Inputs leicht andeuten, falls sie leer sind */
+            input:placeholder-shown, textarea:placeholder-shown {
+                border-bottom: 1px dotted #ccc !important;
+            }
+        }
+
+        /* Sanfte Übergänge für Interaktionen */
+        textarea, input {
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans text-gray-800">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-10 border-t-8 border-emerald-600 print-shadow-none">
+       
+        <!-- Kopfbereich -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-emerald-100 pb-6 mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-emerald-900 tracking-tight">Coaching Dokumentation</h1>
+                <p class="text-emerald-600 mt-1">Strukturiertes Feedback & Zielvereinbarung</p>
+            </div>
+            <div class="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-lg font-semibold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span id="current-date"></span>
+            </div>
+        </div>
+
+        <!-- Fehlermeldung (versteckt per default) -->
+        <div id="error-message" class="hidden mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded" role="alert">
+            <p class="font-bold">Achtung</p>
+            <p id="error-text">Bitte füllen Sie die E-Mail-Adressen aus.</p>
+        </div>
+
+        <!-- Stammdaten -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 bg-emerald-50/50 p-6 rounded-xl border border-emerald-100">
+            <div>
+                <label for="emp-name" class="block text-sm font-semibold text-emerald-900 mb-1">Name des Mitarbeiters</label>
+                <input type="text" id="emp-name" placeholder="Max Mustermann" class="w-full px-4 py-2 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+            </div>
+            <div>
+                <label for="emp-email" class="block text-sm font-semibold text-emerald-900 mb-1">E-Mail Mitarbeiter (An)</label>
+                <input type="email" id="emp-email" placeholder="mitarbeiter@firma.de" class="w-full px-4 py-2 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+            </div>
+            <div>
+                <label for="lead-email" class="block text-sm font-semibold text-emerald-900 mb-1">E-Mail Lead (CC)</label>
+                <input type="email" id="lead-email" placeholder="lead@firma.de" class="w-full px-4 py-2 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+            </div>
+        </div>
+
+        <!-- Beobachtungsfelder -->
+        <div class="space-y-8">
+           
+            <!-- Feld 1 -->
+            <div class="relative">
+                <label for="obs-emp" class="block text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Seine Beobachtungen
+                </label>
+                <textarea id="obs-emp" rows="4" placeholder="Wie schätzt der Mitarbeiter die Situation ein? Welche Herausforderungen oder Erfolge sieht er?" class="w-full p-4 bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-gray-700 leading-relaxed resize-none overflow-hidden"></textarea>
+            </div>
+
+            <!-- Feld 2 -->
+            <div class="relative">
+                <label for="obs-lead" class="block text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Beobachtungen Lead
+                </label>
+                <textarea id="obs-lead" rows="4" placeholder="Feedback und Eindrücke der Führungskraft. Was lief gut, wo gibt es Optimierungspotenzial?" class="w-full p-4 bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-gray-700 leading-relaxed resize-none overflow-hidden"></textarea>
+            </div>
+
+            <!-- Feld 3 -->
+            <div class="relative">
+                <label for="obs-goals" class="block text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Gemeinsame Ziele
+                </label>
+                <textarea id="obs-goals" rows="4" placeholder="Welche konkreten Schritte und Ziele wurden für die nächste Zeit vereinbart? (SMART)" class="w-full p-4 bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-gray-700 leading-relaxed resize-none overflow-hidden"></textarea>
+            </div>
+
+        </div>
+
+        <!-- Aktions-Buttons (Versteckt beim Drucken) -->
+        <div class="mt-12 pt-6 border-t border-emerald-100 flex flex-col sm:flex-row justify-end gap-4 no-print">
+            <button onclick="window.print()" class="px-6 py-3 bg-white border-2 border-emerald-600 text-emerald-700 font-semibold rounded-xl hover:bg-emerald-50 transition-colors flex items-center justify-center gap-2 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Als PDF speichern / Drucken
+            </button>
+            <button onclick="sendEmail()" class="px-8 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Als E-Mail senden
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Setze das aktuelle Datum
+        const dateElement = document.getElementById('current-date');
+        const today = new Date();
+        const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+        dateElement.textContent = today.toLocaleDateString('de-DE', options);
+
+        // Textareas automatisch an den Inhalt anpassen (wichtig für den Druck)
+        const textareas = document.querySelectorAll('textarea');
+       
+        function autoResize() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        }
+
+        textareas.forEach(textarea => {
+            textarea.addEventListener('input', autoResize);
+            // Initiale Anpassung falls Text vorhanden ist
+            window.addEventListener('load', () => autoResize.call(textarea));
+        });
+
+        // E-Mail-Funktion
+        function sendEmail() {
+            const empName = document.getElementById('emp-name').value.trim() || 'Mitarbeiter';
+            const empEmail = document.getElementById('emp-email').value.trim();
+            const leadEmail = document.getElementById('lead-email').value.trim();
+           
+            const obsEmp = document.getElementById('obs-emp').value.trim() || 'Keine Einträge';
+            const obsLead = document.getElementById('obs-lead').value.trim() || 'Keine Einträge';
+            const obsGoals = document.getElementById('obs-goals').value.trim() || 'Keine Einträge';
+           
+            const dateStr = today.toLocaleDateString('de-DE', options);
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+
+            // Validierung der E-Mail-Adressen
+            if (!empEmail || !leadEmail) {
+                errorText.textContent = "Bitte füllen Sie sowohl die E-Mail des Mitarbeiters als auch die E-Mail des Leads (für das CC) aus, um die E-Mail zu generieren.";
+                errorDiv.classList.remove('hidden');
+               
+                // Scrolle zur Fehlermeldung
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+               
+                // Verstecke die Meldung nach 6 Sekunden wieder
+                setTimeout(() => {
+                    errorDiv.classList.add('hidden');
+                }, 6000);
+                return;
+            } else {
+                errorDiv.classList.add('hidden');
+            }
+
+            // E-Mail Betreff
+            const subject = encodeURIComponent(`Dein Coaching-Gespräch vom ${dateStr}`);
+           
+            // E-Mail Textkörper aufbauen
+            const bodyText = `Hallo ${empName},\n\n` +
+                             `vielen Dank für unseren Austausch am ${dateStr}. Hier ist die schriftliche Zusammenfassung unserer Notizen:\n\n` +
+                             `--------------------------------------------------\n` +
+                             `SEINE BEOBACHTUNGEN\n` +
+                             `--------------------------------------------------\n` +
+                             `${obsEmp}\n\n\n` +
+                             `--------------------------------------------------\n` +
+                             `BEOBACHTUNGEN LEAD\n` +
+                             `--------------------------------------------------\n` +
+                             `${obsLead}\n\n\n` +
+                             `--------------------------------------------------\n` +
+                             `GEMEINSAME ZIELE\n` +
+                             `--------------------------------------------------\n` +
+                             `${obsGoals}\n\n\n` +
+                             `Viele Grüße\n\n` +
+                             `(Diese E-Mail wurde automatisch aus dem Coaching-Bogen generiert)`;
+           
+            const body = encodeURIComponent(bodyText);
+           
+            // mailto-Link ausführen
+            const mailtoLink = `mailto:${empEmail}?cc=${leadEmail}&subject=${subject}&body=${body}`;
+            window.location.href = mailtoLink;
+        }
+
+        // Stelle sicher, dass vor dem Drucken alle Textareas vollständig expandiert sind
+        window.addEventListener('beforeprint', () => {
+            textareas.forEach(textarea => {
+                textarea.style.height = 'auto';
+                textarea.style.height = (textarea.scrollHeight) + 'px';
+            });
+        });
+    </script>
+</body>
+</html>
